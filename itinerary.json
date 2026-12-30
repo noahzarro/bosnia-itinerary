@@ -1,0 +1,62 @@
+{
+  "title": "Bosnia trip",
+  "segments": [
+    {
+      "id": "zrh-zag",
+      "title": "Zürich → Zagreb",
+      "url": "https://www.sbb.ch/en?stops=Z%C3%BCrich+HB_I8503000%7EZagreb+Glavni+Kol_I7872480&day=2027-05-21&time=19_05&moment=dep&trip=0_0",
+      "from": "Zürich HB_I8503000",
+      "to": "Zagreb Glavni Kol_I7872480",
+      "day": "2027-05-21",
+      "time": "19_05",
+      "moment": "dep",
+      "trip": 0
+    },
+    {
+      "id": "zag-vol",
+      "title": "Zagreb → Volinja",
+      "url": "https://www.sbb.ch/en?stops=Zagreb+Glavni+Kol_I7872480~Volinja_I7872205&day=2027-05-21&time=19_05&moment=dep&trip=0_4",
+      "from": "Zagreb Glavni Kol_I7872480",
+      "to": "Volinja_I7872205",
+      "day": "2027-05-21",
+      "time": "19_05",
+      "moment": "dep",
+      "trip": 4
+    },
+    {
+      "id": "dob-bl",
+      "manual": "manual/zrs-6425.json"
+    },
+    {
+      "id": "car-bl-sa",
+      "manual": "manual/car-bl-sa.json"
+    },
+    {
+      "id": "sa-mo",
+      "manual": "manual/zfbh-721-sa-mo.json"
+    },
+    {
+      "id": "mo-pl",
+      "manual": "manual/zfbh-721-mo-pl.json"
+    },
+    {
+      "id": "bus-pl-st",
+      "manual": "manual/bus-pl-st.json"
+    },
+    {
+      "id": "st-zrh",
+      "title": "Split → Zürich",
+      "url": "https://www.sbb.ch/en?stops=Split_I7876660~Z%C3%BCrich+HB_I8503000&day=2027-06-05&time=19_05&moment=dep&trip=0_0",
+      "from": "Split_I7876660",
+      "to": "Zürich HB_I8503000",
+      "day": "2027-06-05",
+      "time": "19_05",
+      "moment": "dep",
+      "trip": 0,
+      "split": [
+        "st-zag",
+        "zag-zrh"
+      ]
+    }
+  ]
+}

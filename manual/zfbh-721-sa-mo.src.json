@@ -1,0 +1,9 @@
+{
+  "id": "sa-mo", "title": "Sarajevo → Mostar", "url": "https://www.zfbh.ba/en/", "operator": "ŽFBH",
+  "day": "2027-05-31", "tz": "+02:00", "product": "Express", "number": "721",
+  "note": "Timetable transcribed from zfbh.ba (date assumed). Route derived from OpenStreetMap tracks.",
+  "stops": [
+    {"name": "Sarajevo", "osm": "Sarajevo", "dep": "16:46"},
+    {"name": "Mostar", "osm": "Mostar", "arr": "18:48"}
+  ]
+}

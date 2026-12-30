@@ -1,0 +1,10 @@
+{
+  "id": "mo-pl", "title": "Mostar → Ploče", "url": "https://www.zfbh.ba/en/", "operator": "ŽFBH",
+  "day": "2027-06-04", "tz": "+02:00", "product": "Express", "number": "721",
+  "note": "Timetable transcribed from zfbh.ba (date assumed). Route derived from OpenStreetMap tracks.",
+  "stops": [
+    {"name": "Mostar", "osm": "Mostar", "dep": "18:53"},
+    {"name": "Čapljina", "osm": "Čapljina", "arr": "19:18"},
+    {"name": "Ploče", "osm": "Ploče", "arr": "20:15"}
+  ]
+}

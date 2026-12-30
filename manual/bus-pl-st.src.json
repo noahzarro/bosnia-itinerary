@@ -1,0 +1,9 @@
+{
+  "id": "bus-pl-st", "title": "Ploče → Split (bus)", "mode": "road",
+  "day": "2027-06-05", "tz": "+02:00", "product": "Bus", "vehicleIcon": "bus-right", "operator": "Bus",
+  "note": "Bus times assumed (12:00 – 14:30).",
+  "stops": [
+    {"name": "Ploče", "dep": "12:00", "coord": [17.434, 43.0484]},
+    {"name": "Split", "arr": "14:30", "coord": [16.443, 43.5048]}
+  ]
+}
