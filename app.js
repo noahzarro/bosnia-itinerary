@@ -11,7 +11,14 @@ const DATA = window.ITINERARY;
 const PALETTE = ['#ff5a5f', '#ffb020', '#2dd4a7', '#4cc2ff', '#b794f6', '#ff8fd0', '#c6e84a', '#fb923c', '#f0abfc'];
 const MAP_STYLE = 'https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json';
 
-const segments = DATA.segments.map((s, i) => ({ ...s, index: i, color: PALETTE[i % PALETTE.length] }));
+// `base` is the immutable data; `segments` is rebuilt from it plus the user's edits (see recompute()).
+const base = DATA.segments.map((s, i) => ({ ...s, index: i, color: PALETTE[i % PALETTE.length] }));
+const segments = [];
+const EDIT_KEY = 'bosnia-itinerary-edits-v1';
+let edits = {}; // { [segmentId]: { shift: days, end: days } }
+try { edits = JSON.parse(localStorage.getItem(EDIT_KEY) || '{}'); } catch { edits = {}; }
+let uiReady = false;
+let mapReady = false;
 const legKey = (seg, leg) => `${seg.id}|${leg}`;
 
 /* ---------------------------------------------------------------- helpers */
@@ -22,6 +29,18 @@ const fmtDayParts = (iso) => {
   const [wd, rest] = fmtDay(iso).replace(',', '').split(/ (.+)/);
   return `<b>${wd}</b>${rest}`;
 };
+const addDaysStr = (d, n) => { const t = new Date(`${d}T12:00:00Z`); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10); };
+const shiftIso = (iso, n) => (n ? addDaysStr(iso.slice(0, 10), n) + iso.slice(10) : iso);
+function shiftUrl(url, n) {
+  // sbb.ch links: move the search day and drop the trip index (it would no longer match the result list)
+  if (!url || !n || !/sbb\.ch/.test(url)) return url;
+  const u = new URL(url);
+  const day = u.searchParams.get('day');
+  if (!day) return url;
+  u.searchParams.set('day', addDaysStr(day, n));
+  u.searchParams.delete('trip');
+  return u.toString();
+}
 const dayDiff = (a, b) => Math.round((new Date(dayOf(b)) - new Date(dayOf(a))) / 864e5);
 const fmtDuration = (min) => {
   const d = Math.floor(min / 1440), h = Math.floor((min % 1440) / 60), m = min % 60;
@@ -31,8 +50,6 @@ const fmtDuration = (min) => {
 /* ----------------------------------------------------------- list (left) */
 const timelineEl = document.getElementById('timeline');
 document.getElementById('title').textContent = DATA.title;
-
-const first = segments[0], last = segments.at(-1);
 
 const minutesBetween = (a, b) => Math.round((new Date(b) - new Date(a)) / 60000);
 // drop the UTC offset so the component shows the local timetable time regardless of the viewer's time zone
@@ -65,6 +82,18 @@ function tripCard(seg) {
     </sbb-card>`;
 }
 
+function editControls(seg) {
+  const e = edits[seg.id];
+  if (seg.locked) return `<div class="seg-edit"><span class="locked"><sbb-icon name="lock-closed-small"></sbb-icon>Date fixed</span></div>`;
+  const btn = (attr, d, label) => `<sbb-secondary-button size="s" ${attr}="${seg.id}" data-d="${d}" aria-label="${esc(label)}">${d < 0 ? '−' : '+'}1 day</sbb-secondary-button>`;
+  const shift = e?.shift ? ` <span class="delta">${e.shift > 0 ? '+' : '−'}${Math.abs(e.shift)} d</span>` : '';
+  const end = e?.end ? ` <span class="delta">${e.end > 0 ? '+' : '−'}${Math.abs(e.end)} d</span>` : '';
+  return `<div class="seg-edit">
+    <div class="edit-group"><span class="edit-label">Move${shift}</span>${btn('data-move', -1, 'Move one day earlier')}${btn('data-move', 1, 'Move one day later')}</div>
+    ${seg.adjustableEnd ? `<div class="edit-group"><span class="edit-label">Rental length${end}</span>${btn('data-end', -1, 'Shorten rental by one day')}${btn('data-end', 1, 'Extend rental by one day')}</div>` : ''}
+  </div>`;
+}
+
 function segmentHtml(seg, prev) {
   const startsNewDay = !prev || dayOf(prev.arrAt) !== dayOf(seg.depAt);
   const plus = dayDiff(seg.depAt, seg.arrAt);
@@ -81,20 +110,87 @@ function segmentHtml(seg, prev) {
         ${seg.url ? `<div class="seg-actions">
           <sbb-secondary-button-link size="m" href="${esc(seg.url)}" target="_blank" rel="noopener noreferrer" icon-name="arrow-right-small"${seg.note ? ` title="${esc(seg.note)}"` : ''}>${esc(seg.linkLabel || 'Open connection')}</sbb-secondary-button-link>
         </div>` : ''}
+        ${editControls(seg)}
       </div>
     </li>`;
 }
 
+/* edits: every connection can be moved by whole days; the rental car can also be shortened/extended */
+function derive(seg) {
+  const e = edits[seg.id] || {};
+  const sh = e.shift || 0, end = e.end || 0;
+  if (!sh && !end) return seg;
+  const depAt = shiftIso(seg.depAt, sh), arrAt = shiftIso(seg.arrAt, sh + end);
+  const legs = seg.legs.map((l) => (l.type === 'ride' ? { ...l, depAt: shiftIso(l.depAt, sh), arrAt: shiftIso(l.arrAt, sh + end) } : l));
+  const durationMin = minutesBetween(depAt, arrAt);
+  return { ...seg, depAt, arrAt, legs, url: shiftUrl(seg.url, sh), durationMin, duration: end ? fmtDuration(durationMin) : seg.duration };
+}
+const isEdited = () => Object.keys(edits).length > 0;
+
 /* overnight stays: derived from the gaps between consecutive connections */
-const stays = segments.slice(1).flatMap((next, i) => {
-  const prev = segments[i];
-  const nights = dayDiff(prev.arrAt, next.depAt);
-  if (nights <= 0) return [];
-  const place = prev.geo.stops.find((p) => p.kind === 'destination');
-  return [{ id: `stay-${next.id}`, place: prev.to, nights, from: prev.arrAt, to: next.depAt, coord: place?.coord, color: prev.color, after: prev.id }];
-});
-const stayAfter = new Map(stays.map((s) => [s.after, s]));
-const totalNights = stays.reduce((n, s) => n + s.nights, 0);
+let stays = [];
+let stayAfter = new Map();
+let totalNights = 0;
+function computeStays() {
+  stays = segments.slice(1).flatMap((next, i) => {
+    const prev = segments[i];
+    const nights = dayDiff(prev.arrAt, next.depAt);
+    if (nights <= 0) return [];
+    const place = prev.geo.stops.find((p) => p.kind === 'destination');
+    return [{ id: `stay-${next.id}`, place: prev.to, nights, from: prev.arrAt, to: next.depAt, coord: place?.coord, color: prev.color, after: prev.id }];
+  });
+  stayAfter = new Map(stays.map((s) => [s.after, s]));
+  totalNights = stays.reduce((n, s) => n + s.nights, 0);
+}
+
+function recompute() {
+  const derived = base.map(derive).sort((x, y) => new Date(x.depAt) - new Date(y.depAt));
+  segments.splice(0, segments.length, ...derived);
+  computeStays();
+  if (selection && !segments.some((s) => s.id === selection.seg) && !stays.some((s) => s.id === selection.seg)) selection = null;
+  if (uiReady) { renderList(); updateEditBar(); }
+  if (mapReady) { buildStayPins(); applySelectionToMap(false); }
+  if (!document.getElementById('calendar').hidden) renderCalendar();
+}
+
+function adjust(id, key, delta) {
+  const seg = base.find((s) => s.id === id);
+  if (!seg || seg.locked || (key === 'end' && !seg.adjustableEnd)) return;
+  const e = { shift: 0, end: 0, ...(edits[id] || {}) };
+  e[key] += delta;
+  const probe = { ...edits, [id]: e };
+  const saved = edits; edits = probe;
+  const d = derive(seg);
+  edits = saved;
+  if (minutesBetween(d.depAt, d.arrAt) <= 0) return; // arrival must stay after departure
+  if (!e.shift && !e.end) delete edits[id]; else edits[id] = e;
+  try { localStorage.setItem(EDIT_KEY, JSON.stringify(edits)); } catch { /* storage unavailable */ }
+  recompute();
+}
+
+function resetEdits() {
+  edits = {};
+  try { localStorage.removeItem(EDIT_KEY); } catch { /* ignore */ }
+  recompute();
+}
+
+function exportData() {
+  const out = {
+    title: DATA.title, generatedAt: DATA.generatedAt, editedAt: new Date().toISOString(),
+    segments: base.map(derive).sort((x, y) => new Date(x.depAt) - new Date(y.depAt)).map(({ index, color, ...s }) => s),
+  };
+  const blob = new Blob([JSON.stringify(out)], { type: 'application/json' });
+  const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: 'data.json' });
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+function updateEditBar() {
+  const bar = document.getElementById('edit-bar');
+  const n = Object.keys(edits).length;
+  bar.hidden = n === 0;
+  bar.querySelector('.count').textContent = `${n} edited connection${n > 1 ? 's' : ''}`;
+}
 
 function stayHtml(st) {
   const label = `${st.nights} night${st.nights > 1 ? 's' : ''} in ${st.place}`;
@@ -115,13 +211,14 @@ function gapHtml(prev, next) {
   const st = stayAfter.get(prev.id);
   if (st) return stayHtml(st);
   const min = Math.round((new Date(next.depAt) - new Date(prev.arrAt)) / 60000);
-  if (min <= 0) return '';
+  if (min < 0) return `<li class="gap conflict"><div class="tl"><span class="rail"></span></div><div class="label">⚠ Overlap: this connection starts ${esc(fmtDuration(-min))} before the previous one arrives</div></li>`;
+  if (min === 0) return '';
   return `<li class="gap"><div class="tl"><span class="rail"></span></div><div class="label">${esc(fmtDuration(min))} ${prev.to === next.from ? `in ${esc(prev.to)}` : `until departure · ${esc(prev.to)} → ${esc(next.from)}`}</div></li>`;
 }
 
 function renderList() {
   document.getElementById('summary').textContent =
-    `${fmtDay(first.depAt)} – ${fmtDay(last.arrAt)} · ${segments.length} connections · ${totalNights} nights · ${first.from} → ${last.to}`;
+    `${fmtDay(segments[0].depAt)} – ${fmtDay(segments.at(-1).arrAt)} · ${segments.length} connections · ${totalNights} nights · ${segments[0].from} → ${segments.at(-1).to}`;
   timelineEl.innerHTML = segments.map((s, i) => (i ? gapHtml(segments[i - 1], s) : '') + segmentHtml(s, segments[i - 1])).join('');
   timelineEl.querySelectorAll('sbb-pearl-chain-time').forEach((el) => { el.legs = JSON.parse(el.dataset.legs); });
   applySelectionToList();
@@ -149,6 +246,8 @@ function applySelectionToList() {
 }
 
 function onListActivate(e) {
+  const mv = e.target.closest('[data-move], [data-end]');
+  if (mv) return adjust(mv.dataset.move ?? mv.dataset.end, mv.hasAttribute('data-move') ? 'shift' : 'end', Number(mv.dataset.d));
   const row = e.target.closest('.leg-row');
   if (row) return select({ seg: row.dataset.seg, leg: row.dataset.leg });
   const head = e.target.closest('[data-select-seg]');
@@ -158,7 +257,12 @@ function onListActivate(e) {
 }
 timelineEl.addEventListener('click', onListActivate);
 timelineEl.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target.closest('.leg-row')) { e.preventDefault(); onListActivate(e); } });
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape') select(null); });
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape') return;
+  if (!document.getElementById('calendar').hidden) closeCalendar(); else select(null);
+});
+
+recompute();
 
 /* -------------------------------------------------------------- map (right) */
 const map = new maplibregl.Map({
@@ -276,6 +380,7 @@ map.on('load', () => {
 
   buildPins();
   buildStayPins();
+  mapReady = true;
   const [hs, hl] = decodeURIComponent(location.hash.slice(1)).split('/');
   if (segments.some((s) => s.id === hs) || stays.some((s) => s.id === hs)) select({ seg: hs, leg: hl ?? null });
   else { applySelectionToMap(false); fit(lineFeatures); }
@@ -298,5 +403,17 @@ map.on('load', () => {
   });
 });
 
-lyneReady.then(renderList);
+/* ---------------------------------------------------------- calendar + toolbar */
+const calEl = document.getElementById('calendar');
+function renderCalendar() {
+  TripCalendar.render(document.getElementById('cal-body'), { segments, stays, onPick: (id) => { closeCalendar(); select({ seg: id, leg: null }); } });
+}
+function openCalendar() { calEl.hidden = false; renderCalendar(); calEl.querySelector('#cal-close').focus(); }
+function closeCalendar() { calEl.hidden = true; }
+document.getElementById('open-cal').addEventListener('click', openCalendar);
+document.getElementById('cal-close').addEventListener('click', closeCalendar);
+document.getElementById('export').addEventListener('click', exportData);
+document.getElementById('reset').addEventListener('click', () => { if (confirm('Discard all edits?')) resetEdits(); });
+
+lyneReady.then(() => { uiReady = true; renderList(); updateEditBar(); });
 window.__select = select; // handy for debugging

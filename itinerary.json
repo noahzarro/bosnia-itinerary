@@ -29,7 +29,8 @@
     },
     {
       "id": "car-bl-sa",
-      "manual": "manual/car-bl-sa.json"
+      "manual": "manual/car-bl-sa.json",
+      "adjustableEnd": true
     },
     {
       "id": "sa-mo",
@@ -37,7 +38,8 @@
     },
     {
       "id": "mo-pl",
-      "manual": "manual/zfbh-721-mo-pl.json"
+      "manual": "manual/zfbh-721-mo-pl.json",
+      "locked": true
     },
     {
       "id": "bus-pl-st",

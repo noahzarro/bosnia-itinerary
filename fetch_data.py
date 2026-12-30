@@ -204,19 +204,22 @@ def main():
     cfg_path = Path(sys.argv[1]) if len(sys.argv) > 1 else HERE / "itinerary.json"
     out_path = Path(sys.argv[2]) if len(sys.argv) > 2 else HERE / "data.js"
     cfg = json.loads(cfg_path.read_text())
-    segments = []
+    segments, zip_flags = [], []
     for i, entry in enumerate(cfg["segments"]):
         entry.setdefault("id", f"seg{i}")
         if "manual" in entry:
             print(f"[{i + 1}/{len(cfg['segments'])}] manual: {entry['manual']}")
             segments.append(build_manual_segment(entry))
+            zip_flags.append((entry, segments[-1]))
             continue
         print(f"[{i + 1}/{len(cfg['segments'])}] {entry['from']} -> {entry['to']} {entry['day']} {entry['time']}")
         seg = build_segment(entry)
-        if entry.get("split"):
-            segments.extend(split_trip(seg, entry["split"]))
-        else:
-            segments.append(seg)
+        parts = split_trip(seg, entry["split"]) if entry.get("split") else [seg]
+        segments.extend(parts)
+        zip_flags.extend((entry, p) for p in parts)
+    for entry, seg in zip_flags:
+        seg["locked"] = bool(entry.get("locked"))
+        seg["adjustableEnd"] = bool(entry.get("adjustableEnd"))
     data = {"title": cfg["title"], "generatedAt": datetime.datetime.now().isoformat(timespec="seconds"), "segments": segments}
     out_path.write_text("window.ITINERARY = " + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + ";\n")
     print("wrote", out_path, out_path.stat().st_size // 1024, "KB")

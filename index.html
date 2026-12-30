@@ -14,14 +14,31 @@
       <header id="head">
         <sbb-title level="2" visual-level="3" id="title">Bosnia trip</sbb-title>
         <p id="summary"></p>
+        <div id="toolbar">
+          <sbb-secondary-button id="open-cal" size="s" icon-name="calendar-small">Calendar</sbb-secondary-button>
+        </div>
+        <div id="edit-bar" hidden>
+          <span class="count"></span>
+          <sbb-button id="export" size="s" icon-name="download-small">Export data.json</sbb-button>
+          <button id="reset" type="button" class="linklike">Reset edits</button>
+        </div>
       </header>
       <ol id="timeline"></ol>
     </aside>
     <main id="map" aria-label="Map of the itinerary"></main>
   </div>
 
+  <div id="calendar" hidden role="dialog" aria-modal="true" aria-label="Calendar">
+    <header class="cal-head">
+      <sbb-title level="2" visual-level="4">Calendar</sbb-title>
+      <sbb-secondary-button id="cal-close" size="s" icon-name="cross-small">Close</sbb-secondary-button>
+    </header>
+    <div id="cal-body"></div>
+  </div>
+
   <script src="data.js"></script>
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+  <script src="calendar.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
