@@ -1,0 +1,29 @@
+{
+  "id": "bus-bi-sa",
+  "title": "Bihać → Sarajevo (bus)",
+  "mode": "road",
+  "day": "2027-05-28",
+  "tz": "+02:00",
+  "product": "Bus",
+  "vehicleIcon": "bus-right",
+  "operator": "Bus",
+  "note": "Bus times assumed (13:00 – 20:00).",
+  "stops": [
+    {
+      "name": "Bihać",
+      "dep": "13:00",
+      "coord": [
+        15.8686,
+        44.8147
+      ]
+    },
+    {
+      "name": "Sarajevo",
+      "arr": "20:00",
+      "coord": [
+        18.3994,
+        43.8565
+      ]
+    }
+  ]
+}

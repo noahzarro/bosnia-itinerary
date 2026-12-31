@@ -4,10 +4,10 @@
     {
       "id": "zrh-zag",
       "title": "Zürich → Zagreb",
-      "url": "https://www.sbb.ch/en?stops=Z%C3%BCrich+HB_I8503000%7EZagreb+Glavni+Kol_I7872480&day=2027-05-21&time=19_05&moment=dep&trip=0_0",
+      "url": "https://www.sbb.ch/en?stops=Z%C3%BCrich+HB_I8503000%7EZagreb+Glavni+Kol_I7872480&day=2027-05-20&time=19_05&moment=dep&trip=0_0",
       "from": "Zürich HB_I8503000",
       "to": "Zagreb Glavni Kol_I7872480",
-      "day": "2027-05-21",
+      "day": "2027-05-20",
       "time": "19_05",
       "moment": "dep",
       "trip": 0
@@ -21,7 +21,8 @@
       "day": "2027-05-21",
       "time": "19_05",
       "moment": "dep",
-      "trip": 4
+      "trip": 4,
+      "shiftDays": -1
     },
     {
       "id": "vol-bi",
@@ -33,40 +34,34 @@
       "adjustableEnd": true
     },
     {
-      "id": "bus-bi-tr",
-      "manual": "manual/bus-bi-tr.json"
-    },
-    {
-      "id": "bus-tr-sa",
-      "manual": "manual/bus-tr-sa.json"
+      "id": "bus-bi-sa",
+      "manual": "manual/bus-bi-sa.json"
     },
     {
       "id": "sa-mo",
       "manual": "manual/zfbh-721-sa-mo.json"
     },
     {
-      "id": "mo-pl",
-      "manual": "manual/zfbh-721-mo-pl.json",
-      "locked": true
-    },
-    {
-      "id": "bus-pl-st",
-      "manual": "manual/bus-pl-st.json"
+      "id": "bus-mo-st",
+      "manual": "manual/bus-mo-st.json"
     },
     {
       "id": "st-zrh",
       "title": "Split → Zürich",
-      "url": "https://www.sbb.ch/en?stops=Split_I7876660~Z%C3%BCrich+HB_I8503000&day=2027-06-05&time=19_05&moment=dep&trip=0_0",
+      "url": "https://www.sbb.ch/en?stops=Split_I7876660~Z%C3%BCrich+HB_I8503000&day=2027-06-04&time=19_05&moment=dep&trip=0_0",
       "from": "Split_I7876660",
       "to": "Zürich HB_I8503000",
-      "day": "2027-06-05",
+      "day": "2027-06-04",
       "time": "19_05",
       "moment": "dep",
       "trip": 0,
       "split": [
         "st-zag",
         "zag-zrh"
-      ]
+      ],
+      "partShift": {
+        "zag-zrh": 1
+      }
     }
   ]
 }

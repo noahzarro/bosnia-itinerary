@@ -145,6 +145,16 @@ def build_segment(entry):
     }
 
 
+def shift_segment(seg, n):
+    """Moves a built segment by whole days (same trains/times, other date)."""
+    import datetime as dt
+    mv = lambda iso: (dt.datetime.fromisoformat(iso) + dt.timedelta(days=n)).isoformat()
+    seg["depAt"], seg["arrAt"] = mv(seg["depAt"]), mv(seg["arrAt"])
+    for l in seg["legs"]:
+        if l.get("depAt"): l["depAt"] = mv(l["depAt"])
+        if l.get("arrAt"): l["arrAt"] = mv(l["arrAt"])
+
+
 def split_trip(seg, ids):
     """Splits a trip with changes into one segment per ride leg (same link, geometry and stops per leg)."""
     import datetime as dt
@@ -214,7 +224,12 @@ def main():
             continue
         print(f"[{i + 1}/{len(cfg['segments'])}] {entry['from']} -> {entry['to']} {entry['day']} {entry['time']}")
         seg = build_segment(entry)
+        if entry.get("shiftDays"):
+            shift_segment(seg, entry["shiftDays"])
         parts = split_trip(seg, entry["split"]) if entry.get("split") else [seg]
+        for p in parts:
+            if entry.get("partShift", {}).get(p["id"]):
+                shift_segment(p, entry["partShift"][p["id"]])
         segments.extend(parts)
         zip_flags.extend((entry, p) for p in parts)
     for entry, seg in zip_flags:

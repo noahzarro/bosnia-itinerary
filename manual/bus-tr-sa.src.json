@@ -1,9 +1,0 @@
-{
-  "id": "bus-tr-sa", "title": "Travnik → Sarajevo (bus)", "mode": "road",
-  "day": "2027-05-29", "tz": "+02:00", "product": "Bus", "vehicleIcon": "bus-right", "operator": "Bus",
-  "note": "Bus times assumed (10:00 – 12:30).",
-  "stops": [
-    {"name": "Travnik", "dep": "10:00", "coord": [17.6662, 44.2259]},
-    {"name": "Sarajevo", "arr": "12:30", "coord": [18.3994, 43.8565]}
-  ]
-}

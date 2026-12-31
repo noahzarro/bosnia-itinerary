@@ -1,0 +1,29 @@
+{
+  "id": "bus-mo-st",
+  "title": "Mostar → Split (bus)",
+  "mode": "road",
+  "day": "2027-06-04",
+  "tz": "+02:00",
+  "product": "Bus",
+  "vehicleIcon": "bus-right",
+  "operator": "Bus",
+  "note": "Bus times assumed (11:00 – 14:30).",
+  "stops": [
+    {
+      "name": "Mostar",
+      "dep": "11:00",
+      "coord": [
+        17.8078,
+        43.3438
+      ]
+    },
+    {
+      "name": "Split",
+      "arr": "14:30",
+      "coord": [
+        16.443,
+        43.5048
+      ]
+    }
+  ]
+}
