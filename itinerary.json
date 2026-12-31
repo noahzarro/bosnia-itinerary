@@ -24,13 +24,21 @@
       "trip": 4
     },
     {
-      "id": "dob-bl",
-      "manual": "manual/zrs-6425.json"
+      "id": "vol-bi",
+      "manual": "manual/zfbh-volinja-bihac.json"
     },
     {
-      "id": "car-bl-sa",
-      "manual": "manual/car-bl-sa.json",
+      "id": "car-bihac",
+      "manual": "manual/car-bihac-roundtrip.json",
       "adjustableEnd": true
+    },
+    {
+      "id": "bus-bi-tr",
+      "manual": "manual/bus-bi-tr.json"
+    },
+    {
+      "id": "bus-tr-sa",
+      "manual": "manual/bus-tr-sa.json"
     },
     {
       "id": "sa-mo",

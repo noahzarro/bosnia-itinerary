@@ -1,0 +1,14 @@
+{
+  "id": "car-bihac", "title": "Bihać round trip (rental car)", "mode": "road",
+  "day": "2027-05-25", "arrDay": "2027-05-28", "tz": "+02:00",
+  "product": "Rental car", "vehicleIcon": "car-right", "operator": "Rental car",
+  "note": "Rent a Car GOGO, Bihać. Via Milančev buk, Pliva lake (Jajce), Banja Luka and Sanski Most. Multi-day rental; pick-up and return times (10:00 / 11:00) are assumed.",
+  "stops": [
+    {"name": "Bihać", "dep": "10:00", "coord": [15.8602, 44.8203]},
+    {"name": "Milančev buk", "coord": [16.3797, 44.5017]},
+    {"name": "Pliva lake, Jajce", "coord": [17.2232, 44.3405]},
+    {"name": "Banja Luka", "coord": [17.1918, 44.7721]},
+    {"name": "Sanski Most", "coord": [16.6667, 44.7667]},
+    {"name": "Bihać", "arr": "11:00", "coord": [15.8602, 44.8203]}
+  ]
+}

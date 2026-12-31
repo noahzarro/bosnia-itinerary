@@ -17,6 +17,7 @@ const segments = [];
 const EDIT_KEY = 'bosnia-itinerary-edits-v1';
 let edits = {}; // { [segmentId]: { shift: days, end: days } }
 try { edits = JSON.parse(localStorage.getItem(EDIT_KEY) || '{}'); } catch { edits = {}; }
+edits = Object.fromEntries(Object.entries(edits).filter(([id]) => base.some((s) => s.id === id)));
 let uiReady = false;
 let mapReady = false;
 const legKey = (seg, leg) => `${seg.id}|${leg}`;

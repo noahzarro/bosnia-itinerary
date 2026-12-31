@@ -1,0 +1,15 @@
+{
+  "id": "vol-bi",
+  "title": "Volinja → Bihać",
+  "url": "https://www.zfbh.ba/red-voznje",
+  "operator": "ŽFBH",
+  "day": "2027-05-23",
+  "tz": "+02:00",
+  "product": "Local",
+  "note": "Not running yet: the Una line extension towards Volinja/Dobrljin is only planned (earliest 2027). Date and times are assumed, modelled on the 70 min Bihać – Bosanska Otoka local trains. Route derived from OpenStreetMap tracks.",
+  "stops": [
+    {"name": "Volinja", "osm": "Volinja", "dep": "12:40"},
+    {"name": "Dobrljin", "osm": "Dobrljin", "arr": "12:50", "dep": "12:55"},
+    {"name": "Bihać", "osm": "Bihać", "arr": "14:15"}
+  ]
+}
